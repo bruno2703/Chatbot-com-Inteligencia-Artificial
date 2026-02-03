@@ -8,6 +8,7 @@ except ModuleNotFoundError:
     pass  # Windows: usa sqlite3 padrão
 # ------------------------------------------------------
 
+from typing import List, Optional
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from app.rag_engine import ApiculturaRAG
@@ -15,6 +16,7 @@ from app.rag_engine import ApiculturaRAG
 # 1. Definição dos Modelos de Dados (Entrada e Saída)
 class PerguntaRequest(BaseModel):
     texto: str
+    history: List[List[str]] = []  # Ex: [ ["user", "oi"], ["bot", "ola"] ]
 
 class RespostaResponse(BaseModel):
     resposta: str
@@ -51,7 +53,7 @@ async def chat_endpoint(request: PerguntaRequest):
         raise HTTPException(status_code=500, detail="Motor RAG não foi inicializado.")
     
     # Chama a lógica do arquivo rag_engine.py
-    resultado = motor_rag.gerar_resposta(request.texto)
+    resultado = motor_rag.gerar_resposta(request.texto, history=request.history)
     
     if not resultado["sucesso"]:
         raise HTTPException(status_code=500, detail=resultado.get("erro_detalhe"))

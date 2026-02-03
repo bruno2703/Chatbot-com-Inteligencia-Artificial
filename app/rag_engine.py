@@ -80,7 +80,11 @@ class ApiculturaRAG:
         Contexto dos Manuais:
         {context}
 
-        Pergunta do Produtor:
+        --- HISTÓRICO DA CONVERSA RECENTE ---
+        {history}
+        -------------------------------------
+
+        Pergunta Atual do Produtor:
         {question}
 
         Resposta Técnica:"""
@@ -89,21 +93,39 @@ class ApiculturaRAG:
 
         # Chain LCEL
         chain = (
-            {"context": self.retriever | self._format_docs, "question": RunnablePassthrough()}
+            {
+                "context": (lambda x: x["question"]) | self.retriever | self._format_docs,
+                "question": lambda x: x["question"],
+                "history": lambda x: x["history"]
+            }
             | prompt
             | self.llm
             | StrOutputParser()
         )
         return chain
 
-    def gerar_resposta(self, pergunta: str):
+    def gerar_resposta(self, pergunta: str, history: list = []):
         """
         Método público que a API vai chamar.
-        Recebe a pergunta e devolve a resposta + metadados.
+        Recebe a pergunta e o histórico, e devolve a resposta + metadados.
         """
         try:
-            # 1. RAG: Gera a resposta textual
-            resposta_texto = self.rag_chain.invoke(pergunta)
+            # 1. SEGURANÇA DE CONTEXTO (Sliding Window)
+            # Pegamos apenas os últimos 3 pares de conversa para não estourar a Groq
+            historico_recente = history[-3:]
+
+            # 2. Formata o histórico como texto para a IA ler
+            texto_historico = ""
+            for par in historico_recente:
+                # par[0] é o humano, par[1] é a IA
+                if len(par) == 2:
+                    texto_historico += f"Humano: {par[0]}\nIA: {par[1]}\n"
+
+            # 3. RAG: Gera a resposta textual
+            resposta_texto = self.rag_chain.invoke({
+                "question": pergunta,
+                "history": texto_historico
+            })
 
             # 2. Fonte: Recupera os documentos usados (para citar fontes)
             docs_usados = self.retriever.invoke(pergunta)
