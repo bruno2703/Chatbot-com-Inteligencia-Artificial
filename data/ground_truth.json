@@ -1,0 +1,34 @@
+{
+    "perguntas": [
+        {
+            "id": 1,
+            "pergunta": "Notei algumas abelhas com as asas deformadas andando na frente da colmeia. O que pode ser isso?",
+            "referencia": "A presença de abelhas com asas deformadas é um sintoma característico da Varroose, causada pelo ácaro Varroa destructor. O ácaro ataca tanto larvas quanto abelhas adultas, podendo causar deformidades físicas, como asas roídas ou subdesenvolvidas, além de diminuir a vitalidade da colônia. Outras causas podem incluir infecções virais associadas ao ácaro ou doenças como a Nosemose em estados avançados."
+        },
+        {
+            "id": 2,
+            "pergunta": "Qual é a melhor época para fazer a colheita do mel aqui na região?",
+            "referencia": "A colheita do mel deve ser realizada preferencialmente no final da primavera e início do verão (época de safra), quando os favos estão com pelo menos 80% das células operculadas, garantindo a maturidade e baixa umidade do mel. No Semiárido, a época ideal coincide com o final das principais floradas da região, devendo-se sempre observar a abundância de reservas para a sobrevivência do enxame no período de seca."
+        },
+        {
+            "id": 3,
+            "pergunta": "Estou vendo umas formigas atacando o apiário. Posso passar qualquer veneno em volta das caixas?",
+            "referencia": "Não é permitido o uso de repelentes químicos de síntese ou venenos no apiário, pois contaminam os produtos das abelhas e o meio ambiente. O controle de formigas deve ser biotecnológico: limpeza da vegetação ao redor (sem herbicidas), uso de assentos (cavaletes) com as pernas protegidas por graxa, óleo ou recipientes com água, e a manutenção de colônias fortes que consigam se defender naturalmente."
+        },
+        {
+            "id": 4,
+            "pergunta": "Minhas abelhas estão ficando sem comida por causa da seca. Como faço alimentação artificial?",
+            "referencia": "A alimentação artificial é excepcional para garantir a sobrevivência. Deve-se usar mel de modo de produção biológico (preferencialmente da mesma unidade) ou xaropes de açúcar/melaços certificados. A mistura recomendada é de xarope mel/água na proporção 2:1, fornecida em alimentadores internos ou externos no final do dia para evitar pilhagem. Deve ser interrompida 15 dias antes do início da nova safra."
+        },
+        {
+            "id": 5,
+            "pergunta": "O enxame está muito bravo e defensivo, atacando longe da caixa. É normal?",
+            "referencia": "O comportamento defensivo pode ser acentuado por fatores externos (escassez de alimento, ataques de predadores, ventos fortes) ou genéticos (africanização). Se o ataque ocorre longe da caixa, pode indicar estresse alto ou falta de manejo adequado. Recomenda-se revisões periódicas, uso correto do fumigador, instalação em locais adequados e, se necessário, a substituição da rainha por uma de linhagem mais mansa."
+        },
+        {
+            "id": 6,
+            "pergunta": "O que é puxada de cera?",
+            "referencia": "A puxada de cera é o processo de construção dos favos pelas operárias a partir da secreção das glândulas cerígenas. Para estimular a puxada, o apicultor fornece lâminas de cera alveolada nos quadros. O processo ocorre quando há abundância de alimento (néctar/mel) e espaço, sendo essencial para a renovação anual de pelo menos 20% dos favos do ninho, o que melhora a sanidade e produtividade."
+        }
+    ]
+}
