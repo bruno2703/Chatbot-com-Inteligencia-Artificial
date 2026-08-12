@@ -94,12 +94,28 @@ Essa memória ajuda o modelo a interpretar perguntas de continuação, como “P
 ├── bertscore_results.md
 ├── embedding_comparison_results.md
 ├── rag_comparison_results.md
+├── additional_test_results.md
 └── requirements.txt
 ```
 
 ## Base de conhecimento e indexação
 
 Os manuais convertidos para Markdown são lidos da pasta `data/manuais_md`. Cada arquivo é dividido em trechos de 1.000 caracteres, com sobreposição de 200 caracteres. O nome do arquivo é salvo no metadado `fonte` de cada trecho.
+
+### Documentos utilizados no RAG
+
+Atualmente, a base vetorial contém as versões convertidas dos seguintes materiais:
+
+- **Apicultura nordestina: principais mercados, riscos e oportunidades** — `2006_SDET_12.pdf`.
+- **A Polinização Agrícola por Insetos no Brasil** — `A Polinização Agrícola por insetos no Brazil.pdf`.
+- **Criação de Abelhas (Apicultura), 2ª edição revista e atualizada** — `ABCCriacaodeabelhas2edLR2016.pdf`.
+- **Biologia das Abelhas** — `Biologia_das_Abelhas.pdf`.
+- **Manejo Integrado na Apicultura** — `Cartilha-manejo-integrado-EPAGRI.pdf`.
+- **Manual da Apicultura** — `Manual da Apicultura.pdf`.
+- **Apicultura Integrada e Sustentável** — `SEBRAE-Apicultura-Integrada-e-Sustentavel.pdf`.
+- **Guia de Plantas Visitadas por Abelhas na Caatinga** — `livro_203_Guia_Plantas_Caatinga.pdf`.
+
+Os arquivos originais estão em `data/manuais_pdf`, e as versões em Markdown efetivamente usadas na indexação estão em `data/manuais_md`.
 
 O banco BERT-PT versionado no repositório contém atualmente uma base já processada, portanto não é necessário recriá-lo para iniciar a aplicação. A recriação só é necessária quando os manuais, o modelo de embedding ou a estratégia de divisão forem alterados.
 
@@ -235,6 +251,7 @@ O repositório contém três tipos principais de avaliação:
 - `rag_comparison_results.md`: testes comparando respostas com RAG e respostas do LLM sem recuperação. Os resultados demonstraram que o uso do RAG reduziu drasticamente as alucinações, especialmente em perguntas sobre plantas do Semiárido e recomendações técnicas, como dosagens de medicamentos.
 - `embedding_comparison_results.md`: testes comparativos entre o MiniLM multilíngue e o BERT-PT. O BERT-PT apresentou recuperação de contexto 30% mais precisa para termos técnicos em português.
 - `bertscore_results.md`: comparação semântica entre as respostas do sistema e seis respostas de referência, com F1 médio registrado de `0,6685`.
+- `additional_test_results.md`: registro de dez perguntas adicionais enviadas diretamente à versão publicada do chatbot, com as respostas e fontes retornadas pela API.
 
 Esses resultados fundamentaram a escolha da arquitetura final, composta por RAG, embeddings BERT-PT e Llama 3.3 70B. O BERTScore complementa os testes comparativos medindo a proximidade semântica das respostas em relação ao gabarito técnico. Como todo sistema baseado em modelo de linguagem, o ColonyBot deve ser utilizado como ferramenta de apoio e não como substituto de assistência técnica profissional.
 
