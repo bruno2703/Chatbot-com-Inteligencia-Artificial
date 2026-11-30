@@ -1,3 +1,4 @@
 .env
 .claude/
 perguntas_testes_rag.md
+__pycache__/

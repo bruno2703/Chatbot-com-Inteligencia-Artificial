@@ -6,38 +6,19 @@ Este repositório contém o serviço de inteligência artificial do **ColonyBot*
 
 O chatbot usa uma arquitetura de **Geração Aumentada por Recuperação (RAG)**. Antes de gerar uma resposta, o sistema pesquisa trechos semanticamente relacionados em uma base formada por manuais técnicos de apicultura. Esses trechos são enviados ao modelo de linguagem como contexto, junto da pergunta e do histórico recente da conversa.
 
-Este código também representa a aplicação executada na máquina virtual que hospeda o chatbot. O aplicativo móvel chama diretamente a API deste serviço; a API principal do Colonymon, responsável por usuários, apiários, colmeias e revisões, não atua como intermediária nas conversas com o ColonyBot.
+Esta branch registra o serviço Python usado no teste final do ColonyBot no Android em 30/11/2026.
 
 ## Visão geral do fluxo
 
-```text
-Aplicativo Revise!/Colonymon
-        |
-        | POST /chat
-        | pergunta + histórico recente
-        v
-API FastAPI do ColonyBot
-        |
-        | busca semântica
-        v
-ChromaDB + embeddings BERT-PT
-        |
-        | 10 trechos recuperados dos manuais
-        v
-Llama 3.3 70B via Groq
-        |
-        | resposta técnica + fontes consultadas
-        v
-Aplicativo móvel
-```
+O Revise! envia a pergunta à API ColonyMon. Ela verifica a sessão e encaminha a pergunta e o histórico recente para `POST /chat` neste serviço. O motor combina a busca por palavras com a busca semântica nos manuais. A Groq seleciona as passagens, redige a resposta e confere seu apoio nos trechos. Quando falta apoio, o app exibe um aviso de orientação geral e a lista de fontes fica vazia.
 
 ## Funcionalidades atuais
 
-- Recuperação de conteúdo técnico por similaridade semântica.
+- Recuperação de conteúdo técnico por termos e por similaridade semântica.
 - Base vetorial persistida localmente com ChromaDB.
 - Embeddings em português com o modelo `ruanchaves/bert-base-portuguese-cased-assin2-similarity`.
-- Geração de respostas com o modelo `llama-3.3-70b-versatile`, acessado pela Groq.
-- Prompt orientado a responder somente com base nos trechos recuperados.
+- Geração de respostas com o modelo `openai/gpt-oss-120b`, acessado pela Groq.
+- Verificação das fontes usadas em respostas documentais.
 - Retorno dos nomes dos manuais usados na recuperação.
 - Memória conversacional por janela deslizante.
 - API REST com documentação automática do FastAPI.
@@ -46,16 +27,7 @@ Aplicativo móvel
 
 ## Memória da conversa
 
-O histórico não é armazenado permanentemente pelo backend. O aplicativo mantém os pares de pergunta e resposta durante a conversa e os envia em cada requisição.
-
-Atualmente:
-
-- o aplicativo conserva até cinco pares de mensagens;
-- o motor RAG utiliza os três pares mais recentes no prompt;
-- ao reiniciar a tela ou o aplicativo, o histórico pode ser perdido;
-- cada item do histórico deve ter o formato `[pergunta, resposta]`.
-
-Essa memória ajuda o modelo a interpretar perguntas de continuação, como “Para que ele serve?”, após uma pergunta anterior sobre própolis. A recuperação dos documentos, entretanto, ainda é feita usando somente a pergunta atual.
+O serviço Python recebe pares no formato `[pergunta, resposta]` e usa os três mais recentes. Quando necessário, o motor usa o histórico para reformular a busca de uma pergunta de continuação. O histórico das conversas salvas pertence à API ColonyMon.
 
 ## Tecnologias
 
@@ -65,7 +37,7 @@ Essa memória ajuda o modelo a interpretar perguntas de continuação, como “P
 - ChromaDB.
 - Hugging Face e Sentence Transformers.
 - BERT-PT para embeddings.
-- Groq Cloud para acesso ao Llama 3.3 70B.
+- Groq Cloud para acesso ao GPT-OSS 120B.
 - PyTorch com processamento em CPU.
 
 ## Estrutura do repositório
@@ -117,15 +89,9 @@ Atualmente, a base vetorial contém as versões convertidas dos seguintes materi
 
 Os arquivos originais estão em `data/manuais_pdf`, e as versões em Markdown efetivamente usadas na indexação estão em `data/manuais_md`.
 
-O banco BERT-PT versionado no repositório contém atualmente uma base já processada, portanto não é necessário recriá-lo para iniciar a aplicação. A recriação só é necessária quando os manuais, o modelo de embedding ou a estratégia de divisão forem alterados.
+O índice já incluído em `data/chroma_db_bert` usa a coleção `langchain`. O serviço validado usa `apicultura_db`. Na conferência desta entrega, as duas coleções continham os mesmos 1.721 pares de texto e fonte dos oito manuais. Os identificadores internos e os arquivos dos índices podem diferir.
 
-Para recriar a base:
-
-```bash
-python scripts/criar_banco_bert.py
-```
-
-> **Atenção:** existe uma diferença entre a coleção presente no banco versionado e o nome de coleção declarado no script atual de criação. Antes de substituir a base utilizada em produção, é necessário alinhar o `collection_name` do script e do motor RAG e validar a nova base. Executar o script repetidamente sobre a mesma pasta também pode inserir documentos duplicados.
+Para reconstruir o índice, execute `python scripts/criar_banco_bert.py` em uma cópia com a pasta de saída vazia. O script cria a coleção `apicultura_db`. Para usar a base já incluída, siga a configuração abaixo.
 
 ## Instalação local
 
@@ -138,7 +104,7 @@ python scripts/criar_banco_bert.py
 Clone o repositório:
 
 ```bash
-git clone https://github.com/bruno2703/Chatbot-com-Inteligencia-Artificial.git
+git clone --branch entrega/colonybot-validado-2026-11-30 https://github.com/bruno2703/Chatbot-com-Inteligencia-Artificial.git
 cd Chatbot-com-Inteligencia-Artificial
 ```
 
@@ -165,9 +131,11 @@ Crie um arquivo `.env` na raiz:
 
 ```env
 GROQ_API_KEY=sua_chave_da_groq
+GROQ_MODEL=openai/gpt-oss-120b
+CHROMA_COLLECTION=langchain
 ```
 
-O arquivo `.env` não deve ser versionado.
+Para o índice reconstruído ou o da instalação validada, use `CHROMA_COLLECTION=apicultura_db`. Guarde a chave da sua conta fora do Git.
 
 ## Execução
 
@@ -234,15 +202,11 @@ Exemplo de resposta:
 }
 ```
 
-Se o motor RAG não tiver sido inicializado ou ocorrer uma falha durante a geração, o endpoint retorna erro HTTP 500.
+O serviço informa HTTP 429 quando há limite de uso, 504 quando a geração expira e 502 para outras falhas do provedor ou do processamento. Quando a Groq fornece uma espera válida, a resposta 429 inclui `Retry-After`.
 
 ## Integração com o aplicativo móvel
 
-A tela **ColonyBot** do aplicativo faz a chamada diretamente ao endpoint `/chat` configurado em `mobile/src/config/Environment.js`. A chamada não utiliza a instância Axios autenticada da API principal do Colonymon e, no estado atual, não envia o token do usuário.
-
-O aplicativo utiliza o campo `resposta` para mostrar a mensagem do bot. Embora a API também devolva `fontes`, a interface móvel atual ainda não apresenta essa lista ao usuário.
-
-Em uma implantação acessível fora da rede local, recomenda-se publicar o serviço por HTTPS e manter o endereço do mobile sincronizado com o endereço da máquina virtual.
+Na versão testada do Revise!, a API ColonyMon recebe a sessão do usuário, chama o serviço Python e devolve a resposta ao aplicativo. A tela do ColonyBot apresenta os manuais citados quando o serviço retorna fontes.
 
 ## Avaliação e resultados
 
@@ -253,16 +217,14 @@ O repositório contém três tipos principais de avaliação:
 - `bertscore_results.md`: comparação semântica entre as respostas do sistema e seis respostas de referência, com F1 médio registrado de `0,6685`.
 - `additional_test_results.md`: registro de dez perguntas adicionais enviadas diretamente à versão publicada do chatbot, com as respostas e fontes retornadas pela API.
 
-Esses resultados fundamentaram a escolha da arquitetura final, composta por RAG, embeddings BERT-PT e Llama 3.3 70B. O BERTScore complementa os testes comparativos medindo a proximidade semântica das respostas em relação ao gabarito técnico. Como todo sistema baseado em modelo de linguagem, o ColonyBot deve ser utilizado como ferramenta de apoio e não como substituto de assistência técnica profissional.
+Esses resultados históricos se referem à configuração com RAG, embeddings BERT-PT e Llama 3.3 70B. A entrega desta branch usa o GPT-OSS 120B. O BERTScore complementa os testes comparativos medindo a proximidade semântica das respostas em relação ao gabarito técnico. Como todo sistema baseado em modelo de linguagem, o ColonyBot deve ser utilizado como ferramenta de apoio e não como substituto de assistência técnica profissional.
 
 ## Limitações atuais
 
-- A recuperação usa sempre os 10 trechos mais semelhantes, sem limiar mínimo de relevância.
-- A pergunta usada na busca não é reformulada com base no histórico.
-- O histórico existe apenas durante a sessão mantida pelo cliente.
-- Não há persistência de conversas ou identificação do usuário nesta API.
-- O endpoint `/chat` não possui autenticação ou limitação de requisições.
-- As fontes retornadas ainda não são exibidas pelo aplicativo móvel.
+- A relevância das passagens depende da cobertura dos manuais e da interpretação da situação relatada.
+- O serviço Python delega autenticação e persistência do histórico à API ColonyMon usada pelo app.
+- A cota da Groq é compartilhada pelas gerações e uma pergunta pode exigir mais de uma chamada.
+
 - A inicialização do modelo pode consumir tempo e memória consideráveis na máquina virtual.
 - O serviço depende da disponibilidade externa da Groq.
 

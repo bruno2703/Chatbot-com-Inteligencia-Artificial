@@ -42,6 +42,7 @@ async def startup_event():
         motor_rag = ApiculturaRAG()
     except Exception as e:
         print(f"Erro fatal ao iniciar RAG: {e}")
+        raise
 
 # 4. O Endpoint (A 'Tomada')
 @app.post("/chat", response_model=RespostaResponse)
@@ -56,7 +57,15 @@ async def chat_endpoint(request: PerguntaRequest):
     resultado = motor_rag.gerar_resposta(request.texto, history=request.history)
     
     if not resultado["sucesso"]:
-        raise HTTPException(status_code=500, detail=resultado.get("erro_detalhe"))
+        status = resultado.get("status")
+        if status == 429:
+            retry = resultado.get("retry_after") or ""
+            valid_retry = retry.isascii() and retry.isdigit() and len(retry) <= 4 and 0 < int(retry) <= 3600
+            headers = {"Retry-After": retry} if valid_retry else None
+            raise HTTPException(status_code=429, detail="O chatbot está ocupado.", headers=headers)
+        if status == 504:
+            raise HTTPException(status_code=504, detail="O chatbot demorou para responder.")
+        raise HTTPException(status_code=502, detail="O serviço de chat não conseguiu responder.")
     
     return {
         "resposta": resultado["resposta"],
